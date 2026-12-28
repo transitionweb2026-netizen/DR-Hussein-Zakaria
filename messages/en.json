@@ -1,4 +1,12 @@
 {
+  "ui": {
+    "close": "Close",
+    "menu": "Menu",
+    "switchLanguage": "Switch language",
+    "breadcrumb": "Breadcrumb",
+    "notFoundTitle": "Page not found",
+    "backHome": "Back to home"
+  },
   "meta": {
     "title": "Dr. Hussein Zakaria — Consultant Neurosurgeon in Cairo",
     "description": "Dr. Hussein Zakaria provides world-class neurosurgical care for brain, spine, and nerve conditions in Cairo, Egypt — advanced technology, proven outcomes, and a patient-first approach."

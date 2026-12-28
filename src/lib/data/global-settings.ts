@@ -1,9 +1,10 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { resolveMediaUrls } from "./resolve-media";
 
 const SETTINGS_ID = "00000000-0000-0000-0000-000000000001";
 
-export async function getSiteSettings() {
+export const getSiteSettings = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase.from("site_settings").select("*").eq("id", SETTINGS_ID).maybeSingle();
   if (!data) return null;
@@ -20,7 +21,7 @@ export async function getSiteSettings() {
     favicon_url: data.favicon_media_id ? urls[data.favicon_media_id] ?? null : null,
     default_hero_bg_url: data.default_hero_bg_media_id ? urls[data.default_hero_bg_media_id] ?? null : null,
   };
-}
+});
 
 async function getAllSocialLinksResolved() {
   const supabase = await createClient();
@@ -30,16 +31,19 @@ async function getAllSocialLinksResolved() {
   return data.map((s) => ({ ...s, icon_url: s.icon_media_id ? urls[s.icon_media_id] ?? null : null }));
 }
 
-export async function getActiveSocialLinks() {
+export const getActiveSocialLinks = cache(async () => {
   const all = await getAllSocialLinksResolved();
-  return all.filter((s) => s.is_active);
-}
+  // A row whose URL is still the "#" placeholder (no real profile entered
+  // yet) would render as a dead icon that just opens a blank tab, so only
+  // links with a real http(s) URL are shown publicly.
+  return all.filter((s) => s.is_active && /^https?:\/\//.test(s.url ?? ""));
+});
 
-export async function getAllSocialLinks() {
+export const getAllSocialLinks = cache(async () => {
   return getAllSocialLinksResolved();
-}
+});
 
-export async function getActiveNavItems() {
+export const getActiveNavItems = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("nav_items")
@@ -47,15 +51,15 @@ export async function getActiveNavItems() {
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
   return data ?? [];
-}
+});
 
-export async function getAllNavItems() {
+export const getAllNavItems = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase.from("nav_items").select("*").order("sort_order", { ascending: true });
   return data ?? [];
-}
+});
 
-export async function getPageSeo(pageKey: string) {
+export const getPageSeo = cache(async (pageKey: string) => {
   const supabase = await createClient();
   const { data } = await supabase.from("page_seo").select("*").eq("page_key", pageKey).maybeSingle();
   if (!data) return null;
@@ -65,9 +69,9 @@ export async function getPageSeo(pageKey: string) {
     ...data,
     og_image_url: data.og_image_media_id ? urls[data.og_image_media_id] ?? null : null,
   };
-}
+});
 
-export async function getAllPageSeo() {
+export const getAllPageSeo = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase.from("page_seo").select("*").order("page_key", { ascending: true });
   const rows = data ?? [];
@@ -77,16 +81,16 @@ export async function getAllPageSeo() {
     ...row,
     og_image_url: row.og_image_media_id ? urls[row.og_image_media_id] ?? null : null,
   }));
-}
+});
 
-export async function getFinalCtaContent() {
+export const getFinalCtaContent = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase.from("final_cta_content").select("*").eq("id", SETTINGS_ID).maybeSingle();
   return data;
-}
+});
 
-export async function getFooterContent() {
+export const getFooterContent = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase.from("footer_content").select("*").eq("id", SETTINGS_ID).maybeSingle();
   return data;
-}
+});

@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * public.admin_users) is redirected there too, since admin_users -- not
  * merely "has an account" -- is what every RLS policy actually checks.
  *
- * Called from src/middleware.ts, scoped to the /admin path only -- the
+ * Called from src/proxy.ts, scoped to the /admin path only -- the
  * public [locale] site never touches this.
  */
 export async function updateSession(request: NextRequest) {

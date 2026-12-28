@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { getPageSeo, getSiteSettings, getActiveSocialLinks } from "@/lib/data/global-settings";
 import { pickLocale } from "@/lib/i18n-content";
-import { SITE_URL, localizedUrl } from "@/lib/seo";
+import { PHYSICIAN_ID, SITE_URL, localizedUrl } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 import "./globals.css";
 
@@ -77,6 +77,7 @@ export default async function LocaleLayout(props: LayoutProps<"/[locale]">) {
   const physicianJsonLd = {
     "@context": "https://schema.org",
     "@type": "Physician",
+    "@id": PHYSICIAN_ID,
     name: pickLocale(settings?.site_name, locale),
     medicalSpecialty: pickLocale(settings?.medical_specialty, locale) || "Neurosurgery",
     url: localizedUrl(locale, ""),
@@ -94,6 +95,20 @@ export default async function LocaleLayout(props: LayoutProps<"/[locale]">) {
     })(),
   };
 
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: pickLocale(settings?.site_name, locale),
+    url: localizedUrl(locale, ""),
+    inLanguage: locale,
+    publisher: { "@id": PHYSICIAN_ID },
+  };
+
+  // Only the small UI-chrome namespace is used by client components; the
+  // rest of messages/*.json is server-only fallback copy and shouldn't be
+  // serialized into every page's HTML payload.
+  const clientMessages = { ui: (messages as Record<string, unknown>).ui } as typeof messages;
+
   return (
     <html
       lang={locale}
@@ -102,7 +117,8 @@ export default async function LocaleLayout(props: LayoutProps<"/[locale]">) {
     >
       <body className="min-h-full flex flex-col overflow-x-hidden">
         <JsonLd data={physicianJsonLd} />
-        <NextIntlClientProvider messages={messages}>
+        <JsonLd data={websiteJsonLd} />
+        <NextIntlClientProvider messages={clientMessages}>
           {props.children}
         </NextIntlClientProvider>
       </body>

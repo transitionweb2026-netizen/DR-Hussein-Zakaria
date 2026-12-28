@@ -23,6 +23,7 @@ export async function DetailedSurgeries() {
       .filter((s) => s.category_id === category.id)
       .map((s) => ({
         id: s.id,
+        slug: s.slug,
         title: pickLocale(s.title, locale),
         short: pickLocale(s.short_description, locale),
         fullDescription: pickLocale(s.full_description, locale),
@@ -47,6 +48,7 @@ export async function DetailedSurgeries() {
 
         <DetailedSurgeriesList
           groups={groups}
+          locale={locale}
           symptomsLabel={pickLocale(content?.symptoms_label, locale)}
           treatmentLabel={pickLocale(content?.treatment_label, locale)}
         />

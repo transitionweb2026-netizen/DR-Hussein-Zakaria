@@ -12,6 +12,7 @@ export async function ArticlesSection() {
 
   const toItem = (a: (typeof articles)[number]) => ({
     id: a.id,
+    slug: a.slug,
     category: pickLocale(a.category, locale),
     date: a.published_date,
     title: pickLocale(a.title, locale),

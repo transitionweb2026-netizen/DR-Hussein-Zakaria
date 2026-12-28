@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllPageSeo, getSiteSettings } from "@/lib/data/global-settings";
+import { getPublishedSurgeries } from "@/lib/data/services";
+import { getPublishedArticles } from "@/lib/data/articles";
 import { PAGE_ROUTES, SITE_URL, buildAlternates, isNoindex, type PageKey } from "@/lib/seo";
 
 type ChangeFreq = "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
@@ -37,7 +39,12 @@ const FALLBACK_CHANGE_FREQUENCY: Record<PageKey, ChangeFreq> = {
  * sitewide "block all indexing" switch empties the sitemap outright --
  * there's no point submitting URLs the site has asked not to be indexed. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [rows, siteSettings] = await Promise.all([getAllPageSeo(), getSiteSettings()]);
+  const [rows, siteSettings, surgeries, articles] = await Promise.all([
+    getAllPageSeo(),
+    getSiteSettings(),
+    getPublishedSurgeries(),
+    getPublishedArticles(),
+  ]);
   if (siteSettings?.block_all_indexing) return [];
 
   const rowByKey = new Map(rows.map((row) => [row.page_key, row]));
@@ -59,6 +66,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: row?.sitemap_priority ?? FALLBACK_PRIORITY[pageKey],
         alternates: { languages },
       });
+    }
+  }
+
+  // Every published surgery and article has its own standalone page (the
+  // same URL its popup puts in the address bar); list both language
+  // versions, unless the parent listing page is marked noindex.
+  const detailGroups: { parent: PageKey; prefix: string; items: { slug: string; updated_at: string }[] }[] = [
+    { parent: "services", prefix: "/services/", items: surgeries },
+    { parent: "articles", prefix: "/articles/", items: articles },
+  ];
+  for (const group of detailGroups) {
+    if (isNoindex(rowByKey.get(group.parent)?.robots)) continue;
+    for (const item of group.items) {
+      const path = `${group.prefix}${item.slug}`;
+      const { languages } = buildAlternates("en", path);
+      for (const locale of ["en", "ar"] as const) {
+        entries.push({
+          url: `${SITE_URL}/${locale}${path}`,
+          lastModified: item.updated_at,
+          changeFrequency: "monthly",
+          priority: 0.6,
+          alternates: { languages },
+        });
+      }
     }
   }
 

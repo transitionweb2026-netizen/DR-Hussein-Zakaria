@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { getLocale } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,10 @@ export async function MainServices() {
         <div className="flex flex-wrap justify-center gap-5">
           {items.map((item, i) => (
             <Reveal key={item.id} delay={i * 90} className="w-full sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-60px)/4)]">
-              <GlassCard hover className="group flex h-full flex-col overflow-hidden p-2.5">
+              {/* Each specialty card opens its own procedures group on the
+                  Services page (the arrow previously went nowhere). */}
+              <Link href={`/services#surgeries-${item.slug}`} className="group block h-full">
+              <GlassCard hover className="flex h-full flex-col overflow-hidden p-2.5">
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[calc(var(--radius-card)-0.625rem)]">
                   <Image
                     src={item.image_url || "/images/service-category-1.jpg"}
@@ -44,10 +48,11 @@ export async function MainServices() {
                   <h3 className="text-[1.05rem] font-bold text-ink-900">{pickLocale(item.title, locale)}</h3>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-600">{pickLocale(item.description, locale)}</p>
                   <span className="mt-5 flex h-9 w-9 items-center justify-center rounded-full border border-line text-brand-600 transition-all duration-300 group-hover:bg-brand-500 group-hover:text-white">
-                    <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
+                    <ArrowRight aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
                   </span>
                 </div>
               </GlassCard>
+              </Link>
             </Reveal>
           ))}
         </div>

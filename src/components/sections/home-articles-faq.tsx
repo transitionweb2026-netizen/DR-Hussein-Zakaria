@@ -22,6 +22,7 @@ export async function HomeArticlesFaq() {
 
   const articleItems = articles.slice(0, 3).map((a) => ({
     id: a.id,
+    slug: a.slug,
     title: pickLocale(a.title, locale),
     excerpt: pickLocale(a.excerpt, locale),
     image: a.image_url,

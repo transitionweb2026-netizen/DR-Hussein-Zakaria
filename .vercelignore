@@ -1,0 +1,6 @@
+# Design references, placeholder-image backups and local helper scripts:
+# kept in the repo for history, never needed by the deployed site.
+_original-design-mockups/
+images_placeholder_backup/
+scripts/
+screenshot.mjs

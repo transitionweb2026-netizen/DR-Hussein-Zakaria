@@ -97,19 +97,23 @@ export function ContactForm({
                   <label htmlFor={nameId} className="mb-1.5 block text-xs font-bold text-ink-900">
                     {nameLabel}
                   </label>
-                  <input id={nameId} name="name" type="text" required placeholder={namePlaceholder} className={inputClasses} />
+                  <input id={nameId} name="name" type="text" required maxLength={120} autoComplete="name" placeholder={namePlaceholder} className={inputClasses} />
                 </div>
                 <div className="sm:col-span-1">
                   <label htmlFor={phoneId} className="mb-1.5 block text-xs font-bold text-ink-900">
                     {phoneLabel}
                   </label>
-                  <input id={phoneId} name="phone" type="tel" placeholder={phonePlaceholder} className={inputClasses} dir="ltr" />
+                  <input id={phoneId} name="phone" type="tel" maxLength={40} autoComplete="tel" placeholder={phonePlaceholder} className={inputClasses} dir="ltr" />
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor={emailId} className="mb-1.5 block text-xs font-bold text-ink-900">
                     {emailLabel}
                   </label>
-                  <input id={emailId} name="email" type="email" required placeholder={emailPlaceholder} className={inputClasses} dir="ltr" />
+                  <input id={emailId} name="email" type="email" required maxLength={254} autoComplete="email" placeholder={emailPlaceholder} className={inputClasses} dir="ltr" />
+                </div>
+                {/* Honeypot (see submitContactForm) -- hidden from people and assistive tech. */}
+                <div aria-hidden="true" className="absolute -start-[9999px] h-px w-px overflow-hidden">
+                  <input name="company" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor={messageId} className="mb-1.5 block text-xs font-bold text-ink-900">
@@ -119,6 +123,7 @@ export function ContactForm({
                     id={messageId}
                     name="message"
                     required
+                    maxLength={5000}
                     rows={4}
                     placeholder={messagePlaceholder}
                     className={`${inputClasses} resize-none`}

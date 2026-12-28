@@ -9,7 +9,7 @@ const intlMiddleware = createMiddleware(routing);
 // is English-only, see the plan) -- it gets Supabase session refresh +
 // auth gating instead of locale routing. Every other path keeps the
 // original next-intl behavior, untouched.
-export default function middleware(request: NextRequest) {
+export default function proxy(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/admin")) {
     return updateSession(request);
   }

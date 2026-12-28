@@ -11,6 +11,10 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://dr-hussein-zakaria.vercel.app"
 ).replace(/\/$/, "");
 
+/** Stable JSON-LD node id for the doctor, so page-level entities
+ * (articles, procedures, videos) can reference the sitewide Physician. */
+export const PHYSICIAN_ID = `${SITE_URL}/#physician`;
+
 /** Every indexable public page, keyed exactly like `page_seo.page_key` in
  * Supabase and mapped to its locale-agnostic path segment ("" for Home).
  * Single source of truth shared by every page's generateMetadata AND
@@ -56,6 +60,65 @@ export function isNoindex(robots: string | null | undefined): boolean {
  * robots, OG image) into real server-rendered Next.js Metadata. A field
  * comes from the CMS when the admin has set it, otherwise from the page's
  * own on-page fallback -- never a mix of both for the same field. */
+/** Metadata for a CMS detail page (a surgery or an article): same canonical
+ * / hreflang / robots / OG conventions as buildPageMetadata, but the title,
+ * description and image come from the item itself. */
+export async function buildDetailMetadata({
+  locale,
+  path,
+  title,
+  description,
+  image,
+  type = "website",
+  publishedTime,
+  modifiedTime,
+}: {
+  locale: string;
+  path: string;
+  title: string;
+  description?: string;
+  image?: string | null;
+  type?: "website" | "article";
+  publishedTime?: string;
+  modifiedTime?: string;
+}): Promise<Metadata> {
+  const siteSettings = await getSiteSettings();
+  const alternates = buildAlternates(locale, path);
+  const robots = siteSettings?.block_all_indexing ? "noindex,nofollow" : "index,follow";
+  const ogImage = image || siteSettings?.default_hero_bg_url || undefined;
+  return {
+    title,
+    description: description || undefined,
+    alternates,
+    robots,
+    openGraph: {
+      title,
+      description: description || undefined,
+      url: alternates.canonical,
+      siteName: pickLocale(siteSettings?.site_name, locale),
+      locale: locale === "ar" ? "ar_AR" : "en_US",
+      alternateLocale: locale === "ar" ? "en_US" : "ar_AR",
+      type,
+      ...(type === "article" && publishedTime ? { publishedTime, modifiedTime } : {}),
+      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
+    },
+  };
+}
+
+/** schema.org BreadcrumbList for a page, from (name, path) pairs. */
+export function breadcrumbJsonLd(locale: string, items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: localizedUrl(locale, item.path),
+    })),
+  };
+}
+
 export async function buildPageMetadata({
   pageKey,
   locale,

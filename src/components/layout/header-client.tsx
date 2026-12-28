@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Brain, Calendar, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ export function HeaderClient({
   bookAppointmentLabel: string;
   logoUrl: string | null;
 }) {
+  const t = useTranslations("ui");
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -93,13 +95,17 @@ export function HeaderClient({
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
           className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-xl lg:hidden"
-          aria-label="Toggle menu"
+          aria-label={mobileOpen ? t("close") : t("menu")}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
         >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {mobileOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
         </button>
       </div>
 
       <div
+        id="mobile-menu"
+        inert={!mobileOpen}
         className={cn(
           "grid overflow-hidden border-t border-white/15 bg-brand-600/95 backdrop-blur-xl transition-all duration-300 lg:hidden",
           mobileOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"

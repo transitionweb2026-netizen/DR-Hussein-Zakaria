@@ -8,6 +8,7 @@ import { getHomeVideosSection } from "@/lib/data/home";
 import { getPublishedVideos } from "@/lib/data/videos";
 import { pickLocale } from "@/lib/i18n-content";
 import { FeaturedVideosList } from "./featured-videos-list";
+import { VideoListJsonLd } from "@/components/seo/video-jsonld";
 
 /** Reuses the existing FeaturedVideosList (thumbnail/play/modal, already
  * built for the /videos page) against the same shared videos table,
@@ -43,7 +44,8 @@ export async function HomeFeaturedVideos() {
           )}
         </Reveal>
 
-        <FeaturedVideosList items={items} />
+        <FeaturedVideosList items={items} cardHref={`/${locale}/videos`} />
+        <VideoListJsonLd videos={videos.slice(0, 3)} locale={locale} />
 
         <Reveal delay={300} className="mt-12 flex justify-center">
           <Button href="/videos" size="lg" icon={<ArrowRight className="h-4.5 w-4.5" />}>

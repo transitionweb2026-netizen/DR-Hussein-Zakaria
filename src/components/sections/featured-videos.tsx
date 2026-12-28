@@ -5,6 +5,7 @@ import { GlowOrb } from "@/components/decorative/glow-orb";
 import { getVideosPageContent, getPublishedVideos } from "@/lib/data/videos";
 import { pickLocale } from "@/lib/i18n-content";
 import { FeaturedVideosList } from "./featured-videos-list";
+import { VideoListJsonLd } from "@/components/seo/video-jsonld";
 
 export async function FeaturedVideos() {
   const locale = await getLocale();
@@ -36,6 +37,7 @@ export async function FeaturedVideos() {
         </Reveal>
 
         <FeaturedVideosList items={items} />
+        <VideoListJsonLd videos={videos} locale={locale} />
       </div>
     </section>
   );

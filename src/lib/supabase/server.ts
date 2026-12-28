@@ -28,7 +28,7 @@ export async function createClient() {
           } catch {
             // Called from a Server Component render (not a Server Action or
             // Route Handler) -- cookies can't be written there. Harmless as
-            // long as src/middleware.ts also refreshes the session, which
+            // long as src/proxy.ts also refreshes the session, which
             // it does for every /admin request (see supabase/middleware.ts).
           }
         },

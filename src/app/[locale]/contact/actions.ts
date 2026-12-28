@@ -16,7 +16,21 @@ export async function submitContactForm(_prevState: ContactFormState, formData: 
   const phone = String(formData.get("phone") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
 
+  // Honeypot: a visually hidden field real visitors never fill in. Bots
+  // that auto-fill every input get a normal-looking "success" and nothing
+  // is stored.
+  if (String(formData.get("company") ?? "").trim()) {
+    return { status: "success" };
+  }
+
   if (!name || !email || !message) {
+    return { status: "error", message: "missing_fields" };
+  }
+
+  // Same limits the form inputs declare (maxLength / type="email"),
+  // enforced again here since a Server Action can be called directly.
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if (!validEmail || name.length > 120 || email.length > 254 || phone.length > 40 || message.length > 5000) {
     return { status: "error", message: "missing_fields" };
   }
 

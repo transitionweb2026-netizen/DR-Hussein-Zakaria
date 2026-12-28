@@ -68,8 +68,13 @@ export function Button({
   if ("href" in rest && rest.href) {
     const isExternalHref = /^(#|tel:|mailto:|https?:\/\/)/.test(rest.href);
     if (isExternalHref) {
+      const opensSite = /^https?:\/\//.test(rest.href);
       return (
-        <a href={rest.href} className={classes}>
+        <a
+          href={rest.href}
+          className={classes}
+          {...(opensSite ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        >
           {content}
         </a>
       );
