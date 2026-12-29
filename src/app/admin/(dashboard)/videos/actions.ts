@@ -33,10 +33,11 @@ export async function updateHeroBackground(formData: FormData) {
   const file = formData.get("file") as File | null;
   if (!file) return;
   const result = await uploadMedia(file, "videos");
-  if ("error" in result) return;
+  if ("error" in result) return result;
 
   const supabase = await createClient();
-  await supabase.from("videos_page_content").update({ hero_background_media_id: result.id }).eq("id", ID);
+  const { error } = await supabase.from("videos_page_content").update({ hero_background_media_id: result.id }).eq("id", ID);
+  if (error) return { error: error.message };
   revalidatePath(PATH);
 }
 
@@ -106,10 +107,11 @@ export async function moveVideo(formData: FormData) {
 export async function updateVideoFile(formData: FormData) {
   const supabase = await createClient();
   const videoUrl = nullableStringFromForm(formData, "video_url");
-  await supabase
+  const { error } = await supabase
     .from("videos")
     .update({ video_url: videoUrl, video_provider: videoUrl ? "mp4" : null })
     .eq("id", stringFromForm(formData, "id"));
+  if (error) return { error: error.message };
   revalidatePath(PATH);
 }
 
@@ -119,9 +121,10 @@ export async function updateVideoThumbnail(formData: FormData) {
   if (!file || !id) return;
 
   const result = await uploadMedia(file, "videos");
-  if ("error" in result) return;
+  if ("error" in result) return result;
 
   const supabase = await createClient();
-  await supabase.from("videos").update({ thumbnail_media_id: result.id }).eq("id", id);
+  const { error } = await supabase.from("videos").update({ thumbnail_media_id: result.id }).eq("id", id);
+  if (error) return { error: error.message };
   revalidatePath(PATH);
 }

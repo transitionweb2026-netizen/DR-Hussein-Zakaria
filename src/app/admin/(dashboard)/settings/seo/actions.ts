@@ -73,9 +73,10 @@ export async function updatePageSeoImage(formData: FormData) {
   if (!file) return;
 
   const result = await uploadMedia(file, "seo");
-  if ("error" in result) return;
+  if ("error" in result) return result;
 
   const supabase = await createClient();
-  await supabase.from("page_seo").update({ og_image_media_id: result.id }).eq("page_key", pageKey);
+  const { error } = await supabase.from("page_seo").update({ og_image_media_id: result.id }).eq("page_key", pageKey);
+  if (error) return { error: error.message };
   revalidatePath("/admin/settings/seo");
 }

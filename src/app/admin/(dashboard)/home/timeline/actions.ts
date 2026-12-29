@@ -83,10 +83,11 @@ export async function updateTimelineItemIcon(formData: FormData) {
   if (!file || !id) return;
 
   const result = await uploadMedia(file, "home/timeline/icons");
-  if ("error" in result) return;
+  if ("error" in result) return result;
 
   const supabase = await createClient();
-  await supabase.from("career_timeline").update({ icon_media_id: result.id }).eq("id", id);
+  const { error } = await supabase.from("career_timeline").update({ icon_media_id: result.id }).eq("id", id);
+  if (error) return { error: error.message };
   revalidatePath(PATH);
 }
 

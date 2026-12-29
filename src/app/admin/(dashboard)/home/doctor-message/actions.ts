@@ -31,9 +31,10 @@ export async function updateDoctorMessagePortrait(formData: FormData) {
   const file = formData.get("file") as File | null;
   if (!file) return;
   const result = await uploadMedia(file, "home");
-  if ("error" in result) return;
+  if ("error" in result) return result;
 
   const supabase = await createClient();
-  await supabase.from("home_doctor_message").update({ portrait_image_media_id: result.id }).eq("id", ID);
+  const { error } = await supabase.from("home_doctor_message").update({ portrait_image_media_id: result.id }).eq("id", ID);
+  if (error) return { error: error.message };
   revalidatePath(PATH);
 }

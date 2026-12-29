@@ -1,13 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Film, Upload, X } from "lucide-react";
-import { uploadVideoFromBrowser } from "@/lib/admin/client-video-upload";
+import { uploadVideoFromBrowser, type UploadPhase } from "@/lib/admin/client-video-upload";
 
 // Pure sanity cap to catch an obviously-wrong pick (a multi-GB raw
-// export); the real ceiling is the project's Storage upload limit, and
-// that error is surfaced with a clear message if hit.
+// export). Anything between the Storage limit and this is compressed in
+// the browser before it is sent.
 const MAX_VIDEO_SIZE_BYTES = 2 * 1024 * 1024 * 1024;
 
 /** Direct-to-Storage video file upload, self-contained like
@@ -34,23 +34,36 @@ export function VideoUploadField({
   folder: string;
   /** Server Action persisting { video_url, video_provider } (both cleared
    * when video_url is empty) on the target row. */
-  action: (formData: FormData) => Promise<void>;
+  action: (formData: FormData) => Promise<void | { error: string }>;
   hiddenFields?: Record<string, string>;
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [phase, setPhase] = useState<UploadPhase>("uploading");
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const isUploadedVideo = currentProvider === "mp4" && !!currentUrl;
 
+  // Leaving the page kills the upload, so have the browser confirm first.
+  useEffect(() => {
+    if (!uploading) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [uploading]);
+
   async function callAction(fields: Record<string, string>) {
     const formData = new FormData();
     Object.entries({ ...hiddenFields, ...fields }).forEach(([k, v]) => formData.append(k, v));
+    setError(null);
     setUploading(true);
     try {
-      await action(formData);
-      router.refresh();
+      const result = await action(formData);
+      if (result?.error) setError(result.error);
+      else router.refresh();
+    } catch {
+      setError("Couldn't save the change. Check your connection and try again.");
     } finally {
       setUploading(false);
     }
@@ -65,8 +78,12 @@ export function VideoUploadField({
     }
 
     setUploading(true);
+    setPhase("uploading");
     setProgress(0);
-    const result = await uploadVideoFromBrowser(file, folder, setProgress);
+    const result = await uploadVideoFromBrowser(file, folder, (nextPhase, pct) => {
+      setPhase(nextPhase);
+      setProgress(pct);
+    }).catch(() => ({ error: "Upload failed. Check your connection and try again." }));
     if (inputRef.current) inputRef.current.value = "";
     if ("error" in result) {
       setError(result.error);
@@ -77,9 +94,7 @@ export function VideoUploadField({
   }
 
   const buttonLabel = uploading
-    ? progress > 0 && progress < 100
-      ? `Uploading… ${progress}%`
-      : "Uploading…"
+    ? `${phase === "compressing" ? "Compressing…" : "Uploading…"}${progress > 0 && progress < 100 ? ` ${progress}%` : ""}`
     : isUploadedVideo
       ? "Replace video file"
       : "Upload video file";
@@ -122,6 +137,11 @@ export function VideoUploadField({
         <div className="mt-2 h-1.5 w-40 overflow-hidden rounded-full bg-admin-border">
           <div className="h-full rounded-full bg-admin-accent transition-[width] duration-300" style={{ width: `${progress}%` }} />
         </div>
+      )}
+      {uploading && phase === "compressing" && (
+        <p className="mt-1.5 max-w-sm text-xs text-admin-muted">
+          This video is over 50MB, so it&apos;s being compressed first. Keep this tab open.
+        </p>
       )}
       {error && <p className="mt-1.5 max-w-sm text-xs text-admin-danger">{error}</p>}
       <p className="mt-1.5 text-xs text-admin-muted">Or paste a YouTube/Vimeo link in the Video URL field below instead.</p>

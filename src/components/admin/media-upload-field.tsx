@@ -4,12 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { useFormStatus } from "react-dom";
 import { ImageOff, Upload, X } from "lucide-react";
-
-// Matches the server's own cap (next.config.ts, experimental.serverActions.
-// bodySizeLimit) minus headroom for multipart encoding overhead -- checked
-// here so an oversized file never leaves the browser and never has a
-// chance to surface as a raw server crash instead of a real message.
-const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024;
+import { submitImage } from "@/lib/admin/compress-image";
 
 /** Self-contained image field: selecting a file immediately uploads it and
  * updates the target column via its own Server Action (passed in as
@@ -27,7 +22,7 @@ export function MediaUploadField({
 }: {
   label: string;
   currentUrl: string | null;
-  action: (formData: FormData) => Promise<void>;
+  action: (formData: FormData) => Promise<void | { error: string }>;
   /** Optional -- when provided, a "Remove" control appears whenever an
    * image is set, clearing the field back to its default fallback (e.g.
    * the built-in library icon) instead of leaving it stuck on a custom
@@ -62,17 +57,17 @@ export function MediaUploadField({
         <div>
           <form
             ref={formRef}
-            action={action}
+            action={async (formData) => {
+              const message = await submitImage(action, formData);
+              if (message) {
+                setError(message);
+                setPreview(currentUrl);
+              }
+            }}
             onChange={() => {
               const input = formRef.current?.querySelector<HTMLInputElement>("input[type=file]");
               const file = input?.files?.[0];
               if (!file) return;
-
-              if (file.size > MAX_FILE_SIZE_BYTES) {
-                setError(`That image is too large (max 4MB, this one is ${(file.size / (1024 * 1024)).toFixed(1)}MB). Try a smaller or more compressed file.`);
-                if (input) input.value = "";
-                return;
-              }
 
               setError(null);
               setPreview(URL.createObjectURL(file));

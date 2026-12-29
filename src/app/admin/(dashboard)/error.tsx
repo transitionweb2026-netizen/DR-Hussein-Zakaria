@@ -22,8 +22,7 @@ export default function DashboardError({
       <div>
         <h2 className="text-lg font-bold text-admin-text">Something went wrong</h2>
         <p className="mx-auto mt-1.5 max-w-md text-sm text-admin-muted">
-          This screen hit an unexpected error. If it happened while uploading a file, try a smaller one (images
-          are capped at 4MB). Otherwise, try again -- your other changes are unaffected.
+          This screen hit an unexpected error. Try again -- your other changes are unaffected.
         </p>
       </div>
       <button

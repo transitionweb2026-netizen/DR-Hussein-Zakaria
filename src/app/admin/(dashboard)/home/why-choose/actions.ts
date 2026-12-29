@@ -29,10 +29,11 @@ export async function updateWhyChooseImage(formData: FormData) {
   const file = formData.get("file") as File | null;
   if (!file) return;
   const result = await uploadMedia(file, "home");
-  if ("error" in result) return;
+  if ("error" in result) return result;
 
   const supabase = await createClient();
-  await supabase.from("home_why_choose_section").update({ image_media_id: result.id }).eq("id", ID);
+  const { error } = await supabase.from("home_why_choose_section").update({ image_media_id: result.id }).eq("id", ID);
+  if (error) return { error: error.message };
   revalidatePath(PATH);
 }
 
@@ -97,10 +98,11 @@ export async function updateReasonIcon(formData: FormData) {
   if (!file || !id) return;
 
   const result = await uploadMedia(file, "home/why-choose/icons");
-  if ("error" in result) return;
+  if ("error" in result) return result;
 
   const supabase = await createClient();
-  await supabase.from("why_choose_reasons").update({ icon_media_id: result.id }).eq("id", id);
+  const { error } = await supabase.from("why_choose_reasons").update({ icon_media_id: result.id }).eq("id", id);
+  if (error) return { error: error.message };
   revalidatePath(PATH);
 }
 

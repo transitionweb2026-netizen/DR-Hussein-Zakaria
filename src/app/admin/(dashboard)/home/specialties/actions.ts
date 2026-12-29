@@ -92,10 +92,11 @@ export async function updateServiceCategoryImage(formData: FormData) {
   if (!file || !id) return;
 
   const result = await uploadMedia(file, "services/categories");
-  if ("error" in result) return;
+  if ("error" in result) return result;
 
   const supabase = await createClient();
-  await supabase.from("service_categories").update({ image_media_id: result.id }).eq("id", id);
+  const { error } = await supabase.from("service_categories").update({ image_media_id: result.id }).eq("id", id);
+  if (error) return { error: error.message };
   revalidatePath(PATH);
 }
 
@@ -107,10 +108,11 @@ export async function updateServiceCategoryIcon(formData: FormData) {
   if (!file || !id) return;
 
   const result = await uploadMedia(file, "services/categories/icons");
-  if ("error" in result) return;
+  if ("error" in result) return result;
 
   const supabase = await createClient();
-  await supabase.from("service_categories").update({ icon_media_id: result.id }).eq("id", id);
+  const { error } = await supabase.from("service_categories").update({ icon_media_id: result.id }).eq("id", id);
+  if (error) return { error: error.message };
   revalidatePath(PATH);
 }
 

@@ -114,10 +114,11 @@ export async function updateSurgeryImage(formData: FormData) {
   if (!file || !id) return;
 
   const result = await uploadMedia(file, "services/surgeries");
-  if ("error" in result) return;
+  if ("error" in result) return result;
 
   const supabase = await createClient();
-  await supabase.from("surgeries").update({ primary_image_media_id: result.id }).eq("id", id);
+  const { error } = await supabase.from("surgeries").update({ primary_image_media_id: result.id }).eq("id", id);
+  if (error) return { error: error.message };
   revalidatePath(PATH);
 }
 
@@ -127,11 +128,12 @@ export async function addGalleryImage(formData: FormData) {
   if (!file || !surgeryId) return;
 
   const result = await uploadMedia(file, "services/surgeries/gallery");
-  if ("error" in result) return;
+  if ("error" in result) return result;
 
   const supabase = await createClient();
   const { count } = await supabase.from("surgery_images").select("id", { count: "exact", head: true }).eq("surgery_id", surgeryId);
-  await supabase.from("surgery_images").insert({ surgery_id: surgeryId, media_id: result.id, sort_order: count ?? 0 });
+  const { error } = await supabase.from("surgery_images").insert({ surgery_id: surgeryId, media_id: result.id, sort_order: count ?? 0 });
+  if (error) return { error: error.message };
   revalidatePath(PATH);
 }
 

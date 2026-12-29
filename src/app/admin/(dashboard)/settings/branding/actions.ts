@@ -28,18 +28,19 @@ async function updateMediaField(formData: FormData, column: "logo_media_id" | "f
   if (!file) return;
 
   const result = await uploadMedia(file, "global");
-  if ("error" in result) return;
+  if ("error" in result) return result;
 
   const supabase = await createClient();
   const update = column === "logo_media_id" ? { logo_media_id: result.id } : { favicon_media_id: result.id };
-  await supabase.from("site_settings").update(update).eq("id", SETTINGS_ID);
+  const { error } = await supabase.from("site_settings").update(update).eq("id", SETTINGS_ID);
+  if (error) return { error: error.message };
   revalidatePath(PATH);
 }
 
 export async function updateLogo(formData: FormData) {
-  await updateMediaField(formData, "logo_media_id");
+  return updateMediaField(formData, "logo_media_id");
 }
 
 export async function updateFavicon(formData: FormData) {
-  await updateMediaField(formData, "favicon_media_id");
+  return updateMediaField(formData, "favicon_media_id");
 }
